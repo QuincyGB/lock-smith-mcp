@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "lock-smith-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP server for LockSmith — pay-per-call x402 endpoint security audits over x402 ($0.50 USDC on Base)"
 readme = "README.md"
 requires-python = ">=3.10"

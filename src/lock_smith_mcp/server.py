@@ -29,6 +29,7 @@ import os
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from .client import (
     DEFAULT_BASE_URL,
@@ -71,7 +72,20 @@ def run_audit(
         }
 
 
-@mcp.tool()
+# Annotations (all four hints, matching the published sibling wrappers):
+# the audit is a pure read — unpaid probes only, nothing written or
+# mutated server-side — so readOnly and idempotent hold; a repeat call
+# re-runs the battery (it settles its own $0.50 x402 charge per call, a
+# payment, not a state change). openWorld: it reaches the external
+# LockSmith API and the audited endpoint over the public internet.
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 def lock_audit(endpoint_url: str) -> dict[str, Any]:
     """Run LockSmith's automated security audit on one x402 endpoint.
 

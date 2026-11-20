@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "MCP server for LockSmith — x402 endpoint security audits ($0.50 USDC on Base)",
+  "description": "MCP server for LockSmith \u2014 x402 endpoint security audits ($0.50 USDC on Base)",
   "name": "io.github.QuincyGB/lock-smith-mcp",
   "packages": [
     {
@@ -40,7 +40,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "repository": {
@@ -48,5 +48,5 @@
     "url": "https://github.com/QuincyGB/lock-smith-mcp"
   },
   "title": "LockSmith",
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
