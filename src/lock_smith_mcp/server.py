@@ -1,4 +1,4 @@
-"""MCP server (stdio) exposing LockSmith as six tools.
+"""MCP server (stdio) exposing LockSmith as five tools.
 
 Run it with an MCP host (Claude Desktop, Cursor, any MCP client):
 
@@ -26,7 +26,7 @@ price, asset, network and payTo and decide what to do.
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
@@ -54,14 +54,14 @@ def build_client(env: dict | None = None) -> LockSmithClient:
 
 
 def run_audit(
-    endpoint_url: str, client: LockSmithClient | None = None
+    endpoint_url: str, mode: str = "full", client: LockSmithClient | None = None
 ) -> dict[str, Any]:
     """The tool's logic, kept transport-free so tests can drive it with a
     mock HTTP client. Returns the audit JSON, or a structured error
     dict (payment_required / upstream_error)."""
     client = client or build_client()
     try:
-        return client.get_audit(endpoint_url)
+        return client.get_audit(endpoint_url, mode)
     except PaymentRequiredError as exc:
         return exc.structured_error()
     except LockSmithError as exc:
@@ -86,7 +86,7 @@ def run_audit(
         openWorldHint=True,
     )
 )
-def lock_audit(endpoint_url: str) -> dict[str, Any]:
+def lock_audit(endpoint_url: str, mode: Literal["full", "compact"] = "full") -> dict[str, Any]:
     """Run LockSmith's automated security audit on one x402 endpoint.
 
     Calls LockSmith (POST /v1/audit, $0.10 USDC on Base via x402). The
@@ -99,8 +99,9 @@ def lock_audit(endpoint_url: str) -> dict[str, Any]:
 
     Args:
         endpoint_url: Full URL of the x402 endpoint (paid route) to audit.
+        mode: "full" (default) or "compact".
     """
-    return run_audit(endpoint_url)
+    return run_audit(endpoint_url, mode)
 
 
 def run_route(path: str, body: dict, client: LockSmithClient | None = None) -> dict[str, Any]:
@@ -126,13 +127,6 @@ def lock_contract_check(contract_address: str) -> dict[str, Any]:
     'POST /v1/contract-check ($0.10 USDC on Base via x402). Structural risk report for one Base contract: EIP-1967 proxy implementation/admin/beacon slots, owner presence, Blockscout source-verification status, and contract age, with a plain risk summary. Reports only signals actually read on-chain or from the explorer; it does not simulate trades or audit contract logic.'
     body: dict[str, Any] = {"contract_address": contract_address}
     return run_route('/v1/contract-check', body)
-
-
-@mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
-def lock_re_audit(endpoint_url: str) -> dict[str, Any]:
-    'POST /v1/re-audit ($0.05 USDC on Base via x402). Re-audit one x402 endpoint and report ONLY what changed since its last audit: verdict change, observed challenge-term changes (price, payTo, network, asset), and per-check status/severity changes across the same eight checks /v1/audit runs. The baseline is the stored snapshot of the prior audit; with no audit on record this call runs the audit, stores the baseline, and says so.'
-    body: dict[str, Any] = {"endpoint_url": endpoint_url}
-    return run_route('/v1/re-audit', body)
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))

@@ -106,14 +106,13 @@ production on 2026-10-27.
 
 MIT
 
-## Routes added in this candidate (live discovery, 2026-12-09)
+## Other routes (five priced routes total, 2026-12-11 route prune)
 
 | Tool | Route | Price |
 |---|---|---|
 | `lock_approval_check` | `POST /v1/approval-check` | $0.03 |
 | `lock_contract_check` | `POST /v1/contract-check` | $0.10 |
-| `lock_re_audit` | `POST /v1/re-audit` | $0.05 |
 | `lock_contract_watch` | `POST /v1/contract-watch` | $0.03 |
 | `lock_approval_watch` | `POST /v1/approval-watch` | $0.03 |
 
-Default host is the verdictrow.com name; each route's spend guard defaults to its live price. Prepaid pack/pass tools buy a balance when called with a signer configured — review before enabling a signer.
+Default host is the verdictrow.com name; each route's spend guard defaults to its live price.

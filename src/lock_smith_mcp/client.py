@@ -47,7 +47,7 @@ BASE_NETWORK = "eip155:8453"
 DEFAULT_MAX_AMOUNT_UNITS = 100_000
 # Live per-route prices (unpaid discovery, 2026-12-09). Each is its
 # own spend guard unless the operator sets a global ceiling.
-ROUTE_PRICES: dict[str, int] = {'/v1/audit': 100000, '/v1/approval-check': 30000, '/v1/contract-check': 100000, '/v1/re-audit': 50000, '/v1/contract-watch': 30000, '/v1/approval-watch': 30000}
+ROUTE_PRICES: dict[str, int] = {'/v1/audit': 100000, '/v1/approval-check': 30000, '/v1/contract-check': 100000, '/v1/contract-watch': 30000, '/v1/approval-watch': 30000}
 
 TRANSFER_WITH_AUTHORIZATION_TYPES = {
     "TransferWithAuthorization": [
@@ -261,10 +261,13 @@ class LockSmithClient:
         self._http = http or httpx.Client(timeout=timeout)
         self.last_receipt: dict | None = None
 
-    def get_audit(self, endpoint_url: str) -> dict:
+    def get_audit(self, endpoint_url: str, mode: str = "full") -> dict:
         """POST /v1/audit ($0.10), paying the 402 challenge when a signer
         is configured. Returns the audit JSON (see schemas.py)."""
-        return self._call_paid(AUDIT_PATH, {"endpoint_url": endpoint_url})
+        body: dict[str, Any] = {"endpoint_url": endpoint_url}
+        if mode != "full":
+            body["mode"] = mode
+        return self._call_paid(AUDIT_PATH, body)
 
     def call_route(self, path: str, body: dict) -> dict:
         """POST one priced LockSmith route in ROUTE_PRICES, capped at

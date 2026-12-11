@@ -53,7 +53,7 @@ def test_output_schema_matches_service_contract():
 
 def test_tool_call_via_run_audit_happy_path():
     class FakeClient:
-        def get_audit(self, endpoint_url):
+        def get_audit(self, endpoint_url, mode="full"):
             assert endpoint_url.startswith("https://")
             return AUDIT
 
