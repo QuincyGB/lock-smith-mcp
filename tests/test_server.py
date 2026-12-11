@@ -58,7 +58,7 @@ def test_tool_call_via_run_audit_happy_path():
             return AUDIT
 
     result = run_audit(
-        "https://token-verdict-production.up.railway.app/v1/verdict",
+        "https://token-verdict.verdictrow.com/v1/verdict",
         client=FakeClient(),
     )
     assert result["verdict"] in ("SECURE", "FINDINGS", "EXPOSED")

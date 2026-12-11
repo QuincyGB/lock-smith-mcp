@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "MCP server for LockSmith \u2014 x402 endpoint security audits ($0.50 USDC on Base)",
+  "description": "LockSmith MCP — x402 security audits, approval/contract checks and watches ($0.03-$0.10)",
   "name": "io.github.QuincyGB/lock-smith-mcp",
   "packages": [
     {
@@ -27,8 +27,7 @@
           "name": "LOCK_SMITH_URL"
         },
         {
-          "default": "500000",
-          "description": "Spend guard per call in USDC micro-units (default 500000 = $0.50, the known price). The client refuses to sign anything priced above it.",
+          "description": "Optional global spend-guard ceiling per call in USDC micro-units. Default: each route's live price is its own guard (audit 100000 = $0.10). The client refuses to sign anything priced above the guard.",
           "format": "number",
           "isRequired": false,
           "isSecret": false,
@@ -40,7 +39,7 @@
       "transport": {
         "type": "stdio"
       },
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ],
   "repository": {
@@ -48,5 +47,5 @@
     "url": "https://github.com/QuincyGB/lock-smith-mcp"
   },
   "title": "LockSmith",
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

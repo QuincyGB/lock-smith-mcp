@@ -38,13 +38,16 @@ import httpx
 from eth_account import Account
 from eth_account.signers.local import LocalAccount
 
-DEFAULT_BASE_URL = "https://lock-smith-production.up.railway.app"
+DEFAULT_BASE_URL = "https://lock-smith.verdictrow.com"
 AUDIT_PATH = "/v1/audit"
 BASE_NETWORK = "eip155:8453"
-# Spend guard: LockSmith costs 500000 units ($0.50). Refuse to sign for
+# Spend guard: LockSmith costs 100000 units ($0.10). Refuse to sign for
 # anything above the configured cap (default: exactly the known price),
 # so a hostile or misconfigured endpoint cannot drain more per call.
-DEFAULT_MAX_AMOUNT_UNITS = 500_000
+DEFAULT_MAX_AMOUNT_UNITS = 100_000
+# Live per-route prices (unpaid discovery, 2026-12-09). Each is its
+# own spend guard unless the operator sets a global ceiling.
+ROUTE_PRICES: dict[str, int] = {'/v1/audit': 100000, '/v1/approval-check': 30000, '/v1/contract-check': 100000, '/v1/re-audit': 50000, '/v1/contract-watch': 30000, '/v1/approval-watch': 30000}
 
 TRANSFER_WITH_AUTHORIZATION_TYPES = {
     "TransferWithAuthorization": [
@@ -90,7 +93,7 @@ class PaymentRequiredError(Exception):
             "accepts": self.challenge.get("accepts"),
             "extensions": self.challenge.get("extensions"),
             "hint": (
-                "LockSmith costs $0.50 USDC per audit on Base (x402). "
+                "LockSmith costs $0.10 USDC per audit on Base (x402). "
                 "Configure AGENT_PRIVATE_KEY or AGENT_KEY_FILE with an EVM "
                 "wallet holding USDC on Base and the call will be paid "
                 "automatically, or settle this challenge with any x402 v2 "
@@ -249,7 +252,7 @@ class LockSmithClient:
         account: LocalAccount | None = None,
         *,
         http: httpx.Client | None = None,
-        max_amount_units: int = DEFAULT_MAX_AMOUNT_UNITS,
+        max_amount_units: int | None = None,
         timeout: float = 30.0,
     ):
         self.base_url = base_url.rstrip("/")
@@ -259,10 +262,19 @@ class LockSmithClient:
         self.last_receipt: dict | None = None
 
     def get_audit(self, endpoint_url: str) -> dict:
-        """POST /v1/audit, paying the 402 challenge when a signer is
-        configured. Returns the audit JSON (see schemas.py)."""
-        url = self.base_url + AUDIT_PATH
-        body = {"endpoint_url": endpoint_url}
+        """POST /v1/audit ($0.10), paying the 402 challenge when a signer
+        is configured. Returns the audit JSON (see schemas.py)."""
+        return self._call_paid(AUDIT_PATH, {"endpoint_url": endpoint_url})
+
+    def call_route(self, path: str, body: dict) -> dict:
+        """POST one priced LockSmith route in ROUTE_PRICES, capped at
+        that route's live price unless a global ceiling was set."""
+        if path not in ROUTE_PRICES:
+            raise ValueError(f"unknown LockSmith route: {path}")
+        return self._call_paid(path, body)
+
+    def _call_paid(self, path: str, body: dict) -> dict:
+        url = self.base_url + path
         response = self._http.post(url, json=body)
         if response.status_code == 200:
             self.last_receipt = decode_receipt(response)
@@ -279,11 +291,12 @@ class LockSmithClient:
             )
         requirement = select_requirement(challenge)
         amount = int(requirement["amount"])
-        if amount > self.max_amount_units:
+        cap = self.max_amount_units if self.max_amount_units is not None else ROUTE_PRICES[path]
+        if amount > cap:
             raise PaymentRequiredError(
                 challenge,
                 f"price {amount} units exceeds spend guard "
-                f"{self.max_amount_units} units; refusing to sign",
+                f"{cap} units; refusing to sign",
             )
         authorization = build_authorization(self.account.address, requirement)
         signature = sign_authorization(self.account, requirement, authorization)

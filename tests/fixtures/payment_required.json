@@ -2,7 +2,7 @@
  "x402Version": 2,
  "error": "Payment required",
  "resource": {
-  "url": "https://lock-smith-production.up.railway.app/v1/audit",
+  "url": "https://lock-smith.verdictrow.com/v1/audit",
   "description": "Automated security checks for one x402 endpoint \u2014 not a penetration test. Eight non-destructive, unpaid probes: paywall presence, challenge sanity, garbage and forged (invalid-signature) payment rejection, exposure surface, error hygiene, body-size cap, discovery consistency. Returns SECURE / FINDINGS / EXPOSED with a fix note per finding. Use this when you operate an x402 route and want its locks checked the way an attacker would rattle them.",
   "mimeType": "application/json",
   "serviceName": "lock-smith",
@@ -18,8 +18,8 @@
    "scheme": "exact",
    "network": "eip155:8453",
    "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-   "amount": "500000",
-   "payTo": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+   "amount": "100000",
+   "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
    "maxTimeoutSeconds": 300,
    "extra": {
     "name": "USD Coin",
@@ -35,7 +35,7 @@
      "method": "POST",
      "bodyType": "json",
      "body": {
-      "endpoint_url": "https://token-verdict-production.up.railway.app/v1/verdict"
+      "endpoint_url": "https://token-verdict.verdictrow.com/v1/verdict"
      }
     },
     "output": {
@@ -44,7 +44,7 @@
       "ok": true,
       "service": "lock-smith",
       "audit_version": "1.0",
-      "target": "https://token-verdict-production.up.railway.app/v1/verdict",
+      "target": "https://token-verdict.verdictrow.com/v1/verdict",
       "verdict": "SECURE",
       "summary": {
        "passed": 8,
@@ -57,7 +57,7 @@
        "amount_units": "20000",
        "network": "eip155:8453",
        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-       "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
+       "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
       },
       "checks": [
        {
@@ -70,7 +70,7 @@
         "id": "challenge_sanity",
         "name": "Challenge sanity",
         "status": "pass",
-        "detail": "Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F."
+        "detail": "Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0xb33552AD6a8Db13Da464674C40b90A82f80C79D5."
        },
        {
         "id": "garbage_payment",

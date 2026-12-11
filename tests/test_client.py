@@ -35,8 +35,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 CHALLENGE = json.loads((FIXTURES / "payment_required.json").read_text())
 AUDIT = json.loads((FIXTURES / "audit_example.json").read_text())
 USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
-PAY_TO = "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
-TARGET = "https://token-verdict-production.up.railway.app/v1/verdict"
+PAY_TO = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
+TARGET = "https://token-verdict.verdictrow.com/v1/verdict"
 
 
 def challenge_response(challenge: dict | None = None) -> httpx.Response:
@@ -78,7 +78,7 @@ def test_parse_real_production_challenge():
     assert req["scheme"] == "exact"
     assert req["network"] == "eip155:8453"
     assert req["asset"] == USDC_ADDRESS
-    assert req["amount"] == "500000"  # $0.50 in USDC micro-units
+    assert req["amount"] == "100000"  # $0.10 in USDC micro-units
     assert req["payTo"] == PAY_TO
     assert req["extra"] == {"name": "USD Coin", "version": "2"}
 
@@ -97,7 +97,7 @@ def test_no_signer_returns_structured_error_and_never_retries():
     client = mock_client(recorder, account=None)
     result = run_audit(TARGET, client=client)
     assert result["error"] == "payment_required"
-    assert result["accepts"][0]["amount"] == "500000"
+    assert result["accepts"][0]["amount"] == "100000"
     assert result["accepts"][0]["payTo"] == PAY_TO
     assert len(recorder.requests) == 1  # no paid retry was attempted
 
@@ -147,12 +147,12 @@ def test_paid_flow_signs_eip3009_and_retries():
     payload = json.loads(base64.b64decode(header))
 
     assert payload["x402Version"] == 2
-    assert payload["accepted"]["amount"] == "500000"
+    assert payload["accepted"]["amount"] == "100000"
     assert payload["accepted"]["asset"] == USDC_ADDRESS
     auth = payload["payload"]["authorization"]
     assert auth["from"] == account.address
     assert auth["to"] == PAY_TO
-    assert auth["value"] == "500000"
+    assert auth["value"] == "100000"
     assert auth["validAfter"] == "0"
     assert int(auth["validBefore"]) > int(auth["validAfter"])
 
@@ -180,7 +180,7 @@ def test_paid_flow_signs_eip3009_and_retries():
 
 def test_spend_guard_refuses_to_sign_above_cap():
     expensive = json.loads(json.dumps(CHALLENGE))
-    expensive["accepts"][0]["amount"] = "600000"  # $0.60 > $0.50 guard
+    expensive["accepts"][0]["amount"] = "600000"  # $0.60 > $0.10 guard
     recorder = Recorder([challenge_response(expensive)])
     client = mock_client(recorder, account=Account.create())
     with pytest.raises(PaymentRequiredError) as excinfo:
@@ -235,6 +235,6 @@ def test_build_authorization_window():
     auth = build_authorization("0x" + "11" * 20, req, now=1_000_000)
     assert auth["validAfter"] == "0"
     assert auth["validBefore"] == str(1_000_000 + 300)  # maxTimeoutSeconds
-    assert auth["value"] == "500000"
+    assert auth["value"] == "100000"
     assert auth["to"] == PAY_TO
     assert auth["nonce"].startswith("0x") and len(auth["nonce"]) == 66
